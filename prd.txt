@@ -1,0 +1,1894 @@
+# IndoPsyche Adapt
+
+## Product Requirements Document (PRD)
+
+**Version:** 1.0
+**Status:** Proposed
+**Project Type:** Research + AI/ML Platform
+**Primary Domain:** Computational Psychology / Digital Mental Health / NLP
+**Target Users:** Clinical psychologists, psychometric researchers, mental-health researchers, linguists, and AI researchers
+
+---
+
+# 1. Product Overview
+
+## 1.1 Product Name
+
+**IndoPsyche Adapt**
+
+### Full Research Title
+
+**IndoPsyche Adapt: An Agentic AI and Reinforcement Learning Framework for the Cross-Cultural Adaptation and Psychometric Validation of Psychological Assessment Tools in India**
+
+---
+
+## 1.2 Product Vision
+
+IndoPsyche Adapt is an AI-assisted research platform designed to help researchers culturally adapt psychological assessment instruments for Indian populations.
+
+The platform goes beyond literal translation by considering:
+
+* Linguistic equivalence
+* Semantic equivalence
+* Conceptual equivalence
+* Cultural relevance
+* Regional expressions of distress
+* Reading difficulty
+* Potential ambiguity
+* Psychometric properties
+* Demographic context
+
+The system combines **Retrieval-Augmented Generation (RAG), Large Language Models (LLMs), agentic evaluation, reward modeling, and Reinforcement Learning** with a **Human-in-the-Loop (HITL)** validation workflow.
+
+The platform is intended to **assist qualified researchers and clinicians**, not independently diagnose mental-health conditions or replace professional judgment.
+
+---
+
+# 2. Problem Statement
+
+Psychological assessment instruments are frequently developed and validated within Western populations.
+
+When these instruments are translated directly into Indian languages, several problems can occur.
+
+### 2.1 Linguistic mismatch
+
+A literal translation may preserve words but lose the psychological meaning of the original item.
+
+### 2.2 Cultural mismatch
+
+Certain behaviors, family relationships, emotional expressions, and social expectations differ substantially across cultures.
+
+### 2.3 Idioms of distress
+
+Indian populations may communicate psychological distress through culturally specific expressions such as:
+
+* "ghabrahat"
+* "tension"
+* "mann bhari hona"
+* somatic complaints
+* sleep or appetite changes
+* culturally specific descriptions of emotional discomfort
+
+These expressions may not map directly onto English psychological terminology.
+
+### 2.4 Construct drift
+
+An adaptation may accidentally change the underlying psychological construct.
+
+For example:
+
+> Original construct: generalized anxiety
+
+A poorly adapted item could unintentionally measure:
+
+> social conformity, family responsibility, financial stress, or physical illness.
+
+### 2.5 Scalability
+
+India contains:
+
+* 22 constitutionally recognized official languages
+* hundreds of regional and local language varieties
+* substantial urban/rural variation
+* socioeconomic and educational diversity
+
+Manual adaptation for every population is expensive and time-consuming.
+
+---
+
+# 3. Product Goals
+
+## 3.1 Primary Goals
+
+IndoPsyche Adapt will:
+
+1. Import psychological assessment instruments.
+2. Extract individual assessment items.
+3. Retrieve relevant cultural and psychological evidence.
+4. Generate culturally adapted candidate items.
+5. Evaluate generated items using multiple reward dimensions.
+6. Compare candidate adaptations against the original item.
+7. Allow experts to review and modify adaptations.
+8. Record expert feedback.
+9. Produce an adaptation audit trail.
+10. Support pilot psychometric analysis.
+11. Provide researchers with quantitative adaptation metrics.
+12. Create datasets that can support future model improvement.
+
+---
+
+# 4. Non-Goals
+
+IndoPsyche Adapt will **not**:
+
+* Diagnose users with mental disorders.
+* Replace clinical psychologists.
+* Automatically approve psychological instruments for clinical deployment.
+* Automatically determine whether a person has depression, anxiety, or another disorder.
+* Generate clinical treatment recommendations.
+* Claim that an AI-generated translation is psychometrically valid without empirical validation.
+* Automatically deploy an adapted instrument without expert review.
+* Treat cultural stereotypes as clinical facts.
+* Infer sensitive demographic characteristics without explicit research context and appropriate safeguards.
+
+The platform is an **adaptation and research-support system**, not a diagnostic system.
+
+---
+
+# 5. Target Users
+
+## 5.1 Primary User — Psychometric Researcher
+
+A researcher who wants to culturally adapt and validate an existing psychological instrument.
+
+### Needs
+
+* Evidence-backed adaptation
+* Item-level analysis
+* Literature retrieval
+* Expert review
+* Version tracking
+* Psychometric statistics
+* Exportable research data
+
+---
+
+## 5.2 Clinical Psychologist
+
+A domain expert responsible for reviewing AI-generated adaptations.
+
+### Needs
+
+* Original item
+* AI-generated alternatives
+* Cultural rationale
+* Retrieved evidence
+* Construct-preservation score
+* Ability to edit/reject/approve
+* Commenting
+* Expert agreement tracking
+
+---
+
+## 5.3 Linguist / Language Expert
+
+Reviews linguistic and semantic equivalence.
+
+### Needs
+
+* Source item
+* Translation
+* Back-translation
+* Regional terminology
+* Idiom references
+* Semantic similarity
+* Alternative wording
+
+---
+
+## 5.4 AI/ML Researcher
+
+Responsible for improving the adaptation model.
+
+### Needs
+
+* Preference datasets
+* Reward scores
+* Model experiments
+* Evaluation metrics
+* Training data
+* Model versioning
+* Experiment tracking
+
+---
+
+# 6. Core Product Workflow
+
+The primary workflow is:
+
+```text
+Researcher
+    ↓
+Upload Psychological Scale
+    ↓
+Multimodal Ingestion
+    ↓
+Item Extraction
+    ↓
+Cultural Context Retrieval
+    ↓
+Adaptation Agent
+    ↓
+Candidate Item Generation
+    ↓
+Multi-Dimensional Evaluation
+    ↓
+Reward Model / Ranking
+    ↓
+Human Expert Review
+    ↓
+Revision
+    ↓
+Expert Approval
+    ↓
+Pilot Testing
+    ↓
+Psychometric Analysis
+    ↓
+Validation Report
+```
+
+---
+
+# 7. System Architecture
+
+## 7.1 High-Level Architecture
+
+```text
+                    ┌──────────────────────┐
+                    │      Researcher      │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │   React / Next.js    │
+                    │    Research Portal   │
+                    └──────────┬───────────┘
+                               │
+                               ▼
+                    ┌──────────────────────┐
+                    │      FastAPI API     │
+                    └──────────┬───────────┘
+                               │
+             ┌─────────────────┼─────────────────┐
+             │                 │                 │
+             ▼                 ▼                 ▼
+     ┌──────────────┐   ┌──────────────┐  ┌───────────────┐
+     │ Ingestion    │   │ RAG Engine   │  │ Agent Engine  │
+     │ Engine       │   │              │  │               │
+     └──────┬───────┘   └──────┬───────┘  └───────┬───────┘
+            │                  │                  │
+            ▼                  ▼                  ▼
+     ┌──────────────┐   ┌──────────────┐  ┌───────────────┐
+     │ Item Store   │   │ Vector DB    │  │ LLM / Policy  │
+     └──────────────┘   └──────────────┘  └───────┬───────┘
+                                                  │
+                                                  ▼
+                                        ┌─────────────────┐
+                                        │ Reward System   │
+                                        └────────┬────────┘
+                                                 │
+                        ┌────────────────────────┼──────────────────────┐
+                        │                        │                      │
+                        ▼                        ▼                      ▼
+                Semantic Score           Cultural Score       Psychometric Score
+                        │                        │                      │
+                        └────────────────────────┼──────────────────────┘
+                                                 ▼
+                                      ┌─────────────────────┐
+                                      │ Candidate Ranking   │
+                                      └──────────┬──────────┘
+                                                 │
+                                                 ▼
+                                      ┌─────────────────────┐
+                                      │ Human Validation    │
+                                      │ Dashboard           │
+                                      └──────────┬──────────┘
+                                                 │
+                                                 ▼
+                                      ┌─────────────────────┐
+                                      │ Psychometric Engine │
+                                      └─────────────────────┘
+```
+
+---
+
+# 8. Major System Components
+
+## 8.1 Multimodal Ingestion Engine
+
+### Purpose
+
+Convert psychological assessment documents into structured questionnaire items.
+
+### Supported Inputs
+
+* PDF
+* DOCX
+* TXT
+* Structured JSON
+* CSV
+* API input
+
+### Processing Pipeline
+
+```text
+Document
+   ↓
+Document Parser
+   ↓
+Text Extraction
+   ↓
+Section Detection
+   ↓
+Item Detection
+   ↓
+Metadata Extraction
+   ↓
+Structured Item Representation
+```
+
+### Example
+
+```json
+{
+  "instrument": "Example Anxiety Scale",
+  "item_id": "GAD_01",
+  "source_language": "English",
+  "item_text": "I feel nervous, anxious, or on edge.",
+  "construct": "Anxiety",
+  "response_type": "Likert",
+  "response_options": [
+    "Not at all",
+    "Several days",
+    "More than half the days",
+    "Nearly every day"
+  ]
+}
+```
+
+---
+
+# 9. Cultural Knowledge Base
+
+## 9.1 Purpose
+
+Provide the AI with evidence-based cultural context instead of relying exclusively on the LLM's pretrained knowledge.
+
+The knowledge base should contain:
+
+* Indian mental-health literature
+* Cross-cultural psychology research
+* Published validation studies
+* Cultural psychiatry literature
+* Language resources
+* Regional idiom dictionaries
+* Psychological terminology
+* Cultural formulation resources
+* Relevant DSM/ICD cultural material where licensing permits
+* Research papers describing Indian expressions of distress
+
+---
+
+# 10. RAG Architecture
+
+## 10.1 Retrieval Pipeline
+
+```text
+Original Item
+     ↓
+Construct Identification
+     ↓
+Query Generation
+     ↓
+Vector Search
+     ↓
+Metadata Filtering
+     ↓
+Relevant Evidence
+     ↓
+Context Assembly
+     ↓
+Adaptation Agent
+```
+
+### Retrieval Metadata
+
+Each document should contain metadata such as:
+
+```json
+{
+  "language": "Hindi",
+  "region": "North India",
+  "population": "urban youth",
+  "domain": "anxiety",
+  "source_type": "research_paper",
+  "year": 2025
+}
+```
+
+---
+
+# 11. Adaptation Agent
+
+## 11.1 Purpose
+
+Generate culturally appropriate alternatives while preserving the psychological construct of the original item.
+
+### Inputs
+
+* Original item
+* Psychological construct
+* Target language
+* Target population
+* Cultural evidence
+* Linguistic evidence
+* Reading-level target
+* Adaptation constraints
+
+### Output
+
+The agent should generate multiple candidate adaptations.
+
+Example:
+
+```text
+Original:
+"I feel nervous, anxious, or on edge."
+
+Candidate A:
+[Localized adaptation]
+
+Candidate B:
+[Localized adaptation]
+
+Candidate C:
+[Localized adaptation]
+```
+
+Each candidate should contain:
+
+* Adapted item
+* Translation
+* Back-translation
+* Cultural rationale
+* Potential risks
+* Confidence score
+
+---
+
+# 12. Agentic Architecture
+
+The platform should eventually use multiple specialized agents rather than one monolithic LLM.
+
+## 12.1 Adaptation Agent
+
+Generates culturally adapted items.
+
+## 12.2 Cultural Research Agent
+
+Retrieves and summarizes relevant cultural evidence.
+
+## 12.3 Linguistic Agent
+
+Evaluates:
+
+* Grammar
+* Naturalness
+* Semantic preservation
+* Idiomatic appropriateness
+
+## 12.4 Psychometric Agent
+
+Evaluates:
+
+* Construct preservation
+* Item ambiguity
+* Leading language
+* Response-option compatibility
+* Reading complexity
+
+## 12.5 Critic Agent
+
+Attempts to identify potential failures.
+
+## 12.6 Evidence Agent
+
+Links generated decisions to supporting research.
+
+## 12.7 Report Agent
+
+Generates the final adaptation and validation report.
+
+---
+
+# 13. Reward Function
+
+The reward system is the core research contribution of IndoPsyche Adapt.
+
+Instead of optimizing only for linguistic similarity, the system should optimize multiple dimensions.
+
+## 13.1 Overall Reward
+
+A conceptual formulation:
+
+[
+R_{total} =
+w_sR_{semantic}
++
+w_cR_{cultural}
++
+w_pR_{psychometric}
++
+w_lR_{linguistic}
+-----------------
+
+w_rP_{risk}
+]
+
+Where:
+
+* (R_{semantic}) = preservation of psychological meaning
+* (R_{cultural}) = cultural resonance
+* (R_{psychometric}) = psychometric integrity
+* (R_{linguistic}) = linguistic quality
+* (P_{risk}) = penalty for potentially harmful or invalid adaptation
+
+---
+
+# 14. Semantic Reward
+
+## Objective
+
+Ensure that the adapted item measures the same psychological construct.
+
+Possible methods:
+
+* Indic language sentence embeddings
+* Cross-lingual embedding similarity
+* NLI models
+* LLM-based semantic evaluation
+* Construct-specific classifiers
+
+### Example
+
+```text
+Original construct:
+Generalized anxiety
+
+Adapted item:
+Should maintain anxiety-related meaning
+
+Should NOT drift toward:
+- financial stress
+- family conflict
+- social conformity
+- physical illness
+```
+
+---
+
+# 15. Cultural Resonance Reward
+
+The cultural reward evaluates whether an adaptation reflects documented cultural expressions without introducing stereotypes.
+
+Potential signals:
+
+* Cultural knowledge retrieval
+* Idiom matching
+* Expert ratings
+* Population-specific linguistic resources
+* Cultural psychiatry literature
+* Human preference scores
+
+---
+
+# 16. Psychometric Reward
+
+The system should penalize adaptations that introduce:
+
+* Leading questions
+* Double-barreled questions
+* Ambiguous language
+* Changed response interpretation
+* Excessive reading difficulty
+* Construct drift
+* Social desirability bias
+* Unnecessary contextual assumptions
+
+---
+
+# 17. Human Feedback
+
+AI-generated scores should not be treated as ground truth.
+
+The system should support expert ratings for:
+
+* Semantic equivalence
+* Cultural relevance
+* Linguistic naturalness
+* Construct preservation
+* Overall acceptability
+
+Example rating:
+
+```text
+Semantic Equivalence:       1–5
+Cultural Relevance:         1–5
+Linguistic Naturalness:     1–5
+Psychometric Suitability:   1–5
+Overall Recommendation:     Reject / Revise / Accept
+```
+
+---
+
+# 18. RL / Preference Learning Pipeline
+
+The research version can evolve through:
+
+```text
+Generated Candidates
+        ↓
+AI Evaluation
+        ↓
+Human Ranking
+        ↓
+Preference Dataset
+        ↓
+Reward Model
+        ↓
+Policy Optimization
+        ↓
+Improved Generator
+        ↓
+New Candidates
+```
+
+---
+
+# 19. Reinforcement Learning Strategy
+
+## Initial MVP
+
+Do **not** begin with full PPO training.
+
+The initial system should establish a strong baseline using:
+
+* Prompt engineering
+* RAG
+* Candidate generation
+* Multi-dimensional scoring
+* Human preference ranking
+
+Then progressively introduce:
+
+### Stage 1
+
+Supervised fine-tuning / LoRA
+
+### Stage 2
+
+Preference optimization such as DPO
+
+### Stage 3
+
+Reward model
+
+### Stage 4
+
+PPO or another RL algorithm if experimentation demonstrates a meaningful advantage.
+
+This reduces research risk and GPU requirements.
+
+---
+
+# 20. Human-in-the-Loop Dashboard
+
+The dashboard is a central component of the product.
+
+## 20.1 Research Project Dashboard
+
+Researchers should see:
+
+* Project name
+* Instrument
+* Target language
+* Target population
+* Number of items
+* Review progress
+* Approved items
+* Rejected items
+* Items requiring revision
+* Psychometric results
+
+---
+
+# 21. Item Review Interface
+
+The main review screen should display:
+
+```text
+┌──────────────────────────────────────────────┐
+│ Original Item                                │
+│                                              │
+│ "Original psychological assessment item..."  │
+├──────────────────────────────────────────────┤
+│ AI Adaptation                                │
+│                                              │
+│ "Generated culturally adapted item..."       │
+├──────────────────────────────────────────────┤
+│ Evidence                                     │
+│                                              │
+│ Research source 1                            │
+│ Research source 2                            │
+│ Cultural lexicon                             │
+├──────────────────────────────────────────────┤
+│ Evaluation                                   │
+│                                              │
+│ Semantic       92%                           │
+│ Cultural       87%                           │
+│ Linguistic     94%                           │
+│ Psychometric   89%                           │
+├──────────────────────────────────────────────┤
+│ [Approve] [Request Revision] [Reject]        │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+# 22. Expert Review Features
+
+Experts should be able to:
+
+* Edit generated text
+* Approve
+* Reject
+* Request regeneration
+* Compare candidates
+* Add comments
+* Add rationale
+* Rate adaptation dimensions
+* Flag cultural concerns
+* Flag linguistic concerns
+* Flag construct drift
+* View retrieved evidence
+* Compare model versions
+
+---
+
+# 23. Version Control
+
+Every item adaptation should maintain a history.
+
+Example:
+
+```text
+Original
+   ↓
+AI v1
+   ↓
+Expert Revision
+   ↓
+AI v2
+   ↓
+Expert Revision
+   ↓
+Final Approved Version
+```
+
+The system must never overwrite previous versions.
+
+---
+
+# 24. Psychometric Validation Module
+
+Once an adapted scale is pilot-tested, researchers should be able to upload response data.
+
+Supported initial analyses:
+
+### Reliability
+
+* Cronbach's alpha
+* McDonald's omega where feasible
+
+### Validity
+
+* Content Validity Index
+* Item-level CVI
+* Scale-level CVI
+
+### Item Analysis
+
+* Item-total correlation
+* Item difficulty where applicable
+* Response distributions
+
+### Future Extensions
+
+* Exploratory Factor Analysis
+* Confirmatory Factor Analysis
+* Measurement invariance
+* Differential Item Functioning
+* Test-retest reliability
+* Convergent validity
+* Discriminant validity
+
+---
+
+# 25. Psychometric Analysis Workflow
+
+```text
+Adapted Instrument
+        ↓
+Expert Validation
+        ↓
+Pilot Data Collection
+        ↓
+Data Upload
+        ↓
+Data Cleaning
+        ↓
+Reliability Analysis
+        ↓
+Validity Analysis
+        ↓
+Item Analysis
+        ↓
+Statistical Report
+```
+
+---
+
+# 26. Research Experiment Design
+
+The platform should support controlled comparisons.
+
+## Baselines
+
+### Baseline A — Literal Translation
+
+Direct machine translation.
+
+### Baseline B — LLM Translation
+
+LLM prompted only for translation.
+
+### Baseline C — RAG-Based Adaptation
+
+LLM + cultural knowledge retrieval.
+
+### Baseline D — Agentic Adaptation
+
+Multiple agents + RAG.
+
+### Proposed Method — Reward-Optimized Adaptation
+
+RAG + agents + reward model + human feedback.
+
+This comparison is important for demonstrating whether the proposed architecture actually provides improvement.
+
+---
+
+# 27. Evaluation Metrics
+
+## 27.1 AI-Level Metrics
+
+### Semantic Preservation
+
+Measure whether the original psychological construct remains intact.
+
+### Cultural Relevance
+
+Expert-rated cultural appropriateness.
+
+### Linguistic Naturalness
+
+Native-speaker/expert ratings.
+
+### Psychometric Integrity
+
+Expert-rated construct preservation and item quality.
+
+### Hallucination Rate
+
+Percentage of unsupported cultural claims.
+
+### Evidence Grounding
+
+Percentage of generated cultural rationales supported by retrieved evidence.
+
+---
+
+# 28. Human Evaluation Metrics
+
+Experts should rate:
+
+| Dimension              | Scale |
+| ---------------------- | ----: |
+| Semantic equivalence   |   1–5 |
+| Cultural relevance     |   1–5 |
+| Linguistic quality     |   1–5 |
+| Construct preservation |   1–5 |
+| Overall suitability    |   1–5 |
+
+Inter-rater agreement should also be evaluated.
+
+Potential metrics:
+
+* Cohen's kappa
+* Fleiss' kappa
+* Intraclass correlation coefficient
+
+depending on the study design and rating structure.
+
+---
+
+# 29. Product Success Metrics
+
+## MVP Success
+
+The MVP is successful if it can:
+
+* Correctly extract assessment items.
+* Generate multiple candidate adaptations.
+* Provide evidence-backed cultural reasoning.
+* Produce meaningful multi-dimensional scores.
+* Allow expert review.
+* Preserve full adaptation history.
+* Export a research-ready adaptation report.
+
+## Research Success
+
+The research system is successful if experiments demonstrate that:
+
+> Reward-optimized, evidence-grounded adaptation performs better than translation-only and basic LLM baselines on expert-rated semantic, cultural, linguistic, and psychometric criteria.
+
+---
+
+# 30. Data Model
+
+## User
+
+```text
+User
+- id
+- name
+- email
+- role
+- organization
+- created_at
+```
+
+## Research Project
+
+```text
+Project
+- id
+- name
+- description
+- source_instrument
+- source_language
+- target_language
+- target_population
+- status
+- created_at
+```
+
+## Instrument
+
+```text
+Instrument
+- id
+- name
+- version
+- source
+- license
+- construct
+```
+
+## Item
+
+```text
+Item
+- id
+- instrument_id
+- item_number
+- original_text
+- construct
+- response_type
+```
+
+## Adaptation
+
+```text
+Adaptation
+- id
+- item_id
+- model_version
+- target_language
+- target_population
+- generated_text
+- semantic_score
+- cultural_score
+- linguistic_score
+- psychometric_score
+- total_reward
+- status
+```
+
+## Expert Review
+
+```text
+ExpertReview
+- id
+- adaptation_id
+- reviewer_id
+- semantic_rating
+- cultural_rating
+- linguistic_rating
+- psychometric_rating
+- decision
+- comments
+- created_at
+```
+
+---
+
+# 31. API Requirements
+
+The backend will use FastAPI.
+
+## Authentication
+
+```http
+POST /api/auth/login
+POST /api/auth/register
+```
+
+## Projects
+
+```http
+POST /api/projects
+GET /api/projects
+GET /api/projects/{id}
+DELETE /api/projects/{id}
+```
+
+## Instruments
+
+```http
+POST /api/instruments/upload
+GET /api/instruments/{id}
+GET /api/instruments/{id}/items
+```
+
+## Adaptation
+
+```http
+POST /api/items/{id}/adapt
+GET /api/adaptations/{id}
+POST /api/adaptations/{id}/regenerate
+```
+
+## Review
+
+```http
+POST /api/adaptations/{id}/review
+PUT /api/adaptations/{id}
+GET /api/projects/{id}/reviews
+```
+
+## Evaluation
+
+```http
+POST /api/adaptations/{id}/evaluate
+GET /api/adaptations/{id}/scores
+```
+
+## Psychometrics
+
+```http
+POST /api/psychometrics/upload
+POST /api/psychometrics/analyze
+GET /api/psychometrics/{id}/report
+```
+
+---
+
+# 32. Technology Stack
+
+## Frontend
+
+* React
+* TypeScript
+* Next.js
+* Tailwind CSS
+* Recharts
+* TanStack Query
+
+## Backend
+
+* Python
+* FastAPI
+* Pydantic
+* SQLAlchemy
+
+## AI/ML
+
+* PyTorch
+* Hugging Face Transformers
+* PEFT
+* TRL
+* Sentence Transformers
+* LoRA
+* DPO/PPO experimentation
+
+## RAG
+
+* LangChain or LlamaIndex
+* ChromaDB / Qdrant
+* Indic language embeddings
+* Cross-encoder/reranker
+
+## Data Processing
+
+* PyMuPDF
+* OCR where required
+* pandas
+* NumPy
+
+## Statistics
+
+* SciPy
+* statsmodels
+* pingouin
+* scikit-learn
+
+## Infrastructure
+
+* NVIDIA A10G / RTX 4090 equivalent
+* Docker
+* GitHub
+* Cloud GPU
+* Object storage
+
+---
+
+# 33. Security & Privacy
+
+Because the system deals with potentially sensitive psychological research data, privacy is a core requirement.
+
+The system should implement:
+
+* Encryption in transit
+* Encryption at rest
+* Role-based access control
+* Audit logs
+* Secure authentication
+* Project-level permissions
+* Dataset access controls
+* Data deletion mechanisms
+* Pseudonymization for participant datasets
+
+Participant-identifiable information should not be required for psychometric analysis.
+
+---
+
+# 34. Ethical Requirements
+
+IndoPsyche Adapt must follow a strict principle:
+
+> **AI-generated adaptation is a research candidate, not a clinically validated instrument.**
+
+The platform must clearly communicate:
+
+* AI-generated items require expert validation.
+* Statistical validation requires real population data.
+* Cultural relevance cannot be established solely by an LLM.
+* AI scores are evaluation signals, not clinical truth.
+* Researchers remain responsible for final instrument decisions.
+
+---
+
+# 35. Explainability Requirements
+
+Every generated adaptation should answer:
+
+### What changed?
+
+Show differences between original and adapted items.
+
+### Why did it change?
+
+Provide the AI's adaptation rationale.
+
+### What evidence supports the change?
+
+Show retrieved sources.
+
+### What construct is being preserved?
+
+Display the target psychological construct.
+
+### How confident is the system?
+
+Display confidence and reward dimensions.
+
+---
+
+# 36. Research Audit Trail
+
+Each adaptation should store:
+
+```text
+Original Item
+        ↓
+Retrieved Evidence
+        ↓
+Prompt / Instructions
+        ↓
+Model Version
+        ↓
+Generated Candidates
+        ↓
+Reward Scores
+        ↓
+Expert Feedback
+        ↓
+Revisions
+        ↓
+Final Version
+```
+
+This makes the system suitable for reproducible research.
+
+---
+
+# 37. MVP Scope
+
+The first version should be intentionally limited.
+
+## MVP Target
+
+**One psychological construct + one Indian language + one defined population.**
+
+For example:
+
+```text
+Construct:
+Anxiety
+
+Source:
+English
+
+Target:
+Hindi
+
+Population:
+Indian university students
+```
+
+The MVP should support:
+
+* PDF upload
+* Item extraction
+* RAG retrieval
+* AI adaptation
+* 3–5 candidate generations
+* Semantic scoring
+* Cultural scoring
+* Linguistic scoring
+* Psychometric heuristic scoring
+* Expert review
+* Version history
+* Exportable report
+
+---
+
+# 38. Phase 1 — Knowledge Base
+
+### Duration
+
+Months 1–2
+
+### Deliverables
+
+* Research corpus
+* Cultural lexicon
+* Language resources
+* Vector database
+* Document ingestion pipeline
+* Baseline LLM
+* Initial RAG system
+
+### Success Criteria
+
+The system can retrieve relevant evidence for an assessment item.
+
+---
+
+# 39. Phase 2 — AI Adaptation Engine
+
+### Duration
+
+Months 2–3
+
+### Deliverables
+
+* Adaptation agent
+* Candidate generation
+* Semantic evaluator
+* Cultural evaluator
+* Linguistic evaluator
+* Psychometric evaluator
+* Composite reward function
+
+### Success Criteria
+
+AI-generated adaptations outperform literal translation in expert evaluation.
+
+---
+
+# 40. Phase 3 — Preference Learning
+
+### Duration
+
+Months 3–4
+
+### Deliverables
+
+* Human preference dataset
+* Reward model
+* LoRA training pipeline
+* DPO experiments
+* PPO experiments
+* Experiment tracking
+
+### Success Criteria
+
+Preference/reward optimization produces measurable improvement over the non-optimized baseline.
+
+---
+
+# 41. Phase 4 — HITL Platform
+
+### Duration
+
+Month 5
+
+### Deliverables
+
+* Research dashboard
+* Item review interface
+* Expert scoring
+* Candidate comparison
+* Evidence viewer
+* Version history
+* Export functionality
+
+---
+
+# 42. Phase 5 — Psychometric Validation
+
+### Duration
+
+Month 6
+
+### Deliverables
+
+* Pilot dataset
+* Reliability analysis
+* Content validity analysis
+* Item-level statistics
+* Research report
+* Comparison against baseline adaptation
+
+---
+
+# 43. Suggested MVP User Journey
+
+### Step 1
+
+Researcher creates a project.
+
+```text
+Project:
+Hindi GAD Adaptation
+
+Population:
+Indian University Students
+```
+
+### Step 2
+
+Researcher uploads the source instrument.
+
+### Step 3
+
+The system extracts items.
+
+### Step 4
+
+Researcher selects:
+
+```text
+Target Language: Hindi
+Population: Indian University Students
+Region: India
+```
+
+### Step 5
+
+The RAG system retrieves relevant cultural and linguistic evidence.
+
+### Step 6
+
+The adaptation agent generates five candidate versions.
+
+### Step 7
+
+Evaluation agents score each candidate.
+
+### Step 8
+
+The system ranks candidates.
+
+### Step 9
+
+A clinical psychologist reviews them.
+
+### Step 10
+
+The expert edits/approves/rejects the candidate.
+
+### Step 11
+
+The final adaptation is saved with an audit trail.
+
+### Step 12
+
+After pilot testing, researchers upload participant responses.
+
+### Step 13
+
+The psychometric engine generates reliability and validity statistics.
+
+---
+
+# 44. Dashboard Pages
+
+## 44.1 Landing Page
+
+* Product overview
+* Research methodology
+* Supported languages
+* Research principles
+
+## 44.2 Research Dashboard
+
+* Projects
+* Instruments
+* Progress
+* Validation status
+
+## 44.3 Project Page
+
+* Instrument information
+* Target population
+* Adaptation progress
+* Review status
+
+## 44.4 Item Workspace
+
+* Original item
+* Candidates
+* Evidence
+* Scores
+* Expert review
+
+## 44.5 Evidence Explorer
+
+* Retrieved papers
+* Cultural lexicons
+* Sources
+* Evidence snippets
+
+## 44.6 Psychometric Dashboard
+
+* Cronbach's alpha
+* CVI
+* Item-total correlation
+* Distribution charts
+
+## 44.7 Experiment Dashboard
+
+For AI researchers:
+
+* Model versions
+* Reward scores
+* Baseline comparisons
+* Human preference results
+* Training experiments
+
+---
+
+# 45. AI Model Strategy
+
+The platform should remain model-agnostic.
+
+Potential open-weight models can include models capable of multilingual/Indic-language generation.
+
+The architecture should support:
+
+```text
+Model Interface
+      ↓
+LLM Provider
+ ┌────┼───────────┐
+ │    │           │
+Local Open Model
+Cloud Model
+Fine-Tuned Model
+```
+
+The final research paper should evaluate multiple models where resources permit.
+
+---
+
+# 46. Model Evaluation Matrix
+
+Each model should be evaluated on:
+
+| Metric             | Model A | Model B | Fine-Tuned |
+| ------------------ | ------: | ------: | ---------: |
+| Semantic           |       — |       — |          — |
+| Cultural           |       — |       — |          — |
+| Linguistic         |       — |       — |          — |
+| Psychometric       |       — |       — |          — |
+| Human Preference   |       — |       — |          — |
+| Evidence Grounding |       — |       — |          — |
+| Hallucination      |       — |       — |          — |
+
+---
+
+# 47. Key Research Hypothesis
+
+The central research hypothesis is:
+
+> **A culturally grounded, reward-optimized agentic AI framework can produce psychological assessment item adaptations with higher expert-rated semantic, cultural, linguistic, and psychometric equivalence than literal translation and standard LLM-based translation approaches.**
+
+---
+
+# 48. Secondary Hypotheses
+
+### H1
+
+RAG-grounded adaptation improves cultural relevance compared with LLM-only adaptation.
+
+### H2
+
+Multi-dimensional reward modeling improves construct preservation.
+
+### H3
+
+Human feedback improves adaptation quality over purely automated evaluation.
+
+### H4
+
+Agentic evaluation reduces unsupported cultural assumptions.
+
+### H5
+
+The final adapted instrument demonstrates acceptable preliminary reliability in a pilot population.
+
+---
+
+# 49. Key Risks
+
+## Risk 1 — Cultural Hallucination
+
+An LLM may invent cultural practices.
+
+### Mitigation
+
+Evidence-grounded generation + source citation + expert review.
+
+---
+
+## Risk 2 — Construct Drift
+
+Adaptation may change the psychological construct.
+
+### Mitigation
+
+Semantic evaluation + psychometric review + expert validation.
+
+---
+
+## Risk 3 — Overfitting to One Population
+
+An item appropriate for urban university students may not work for rural populations.
+
+### Mitigation
+
+Explicit population metadata and separate validation datasets.
+
+---
+
+## Risk 4 — Reward Hacking
+
+The model may learn to maximize semantic similarity while ignoring cultural appropriateness.
+
+### Mitigation
+
+Multi-objective reward function and human evaluation.
+
+---
+
+## Risk 5 — Data Scarcity
+
+Indian-language psychological datasets may be limited.
+
+### Mitigation
+
+RAG + expert annotation + preference data generation + public research literature.
+
+---
+
+## Risk 6 — False Clinical Confidence
+
+Users may interpret AI scores as proof of clinical validity.
+
+### Mitigation
+
+Strong UI disclaimers and mandatory expert validation.
+
+---
+
+# 50. Privacy Risk
+
+Psychological datasets can contain sensitive participant information.
+
+### Mitigation
+
+* No unnecessary PII
+* Dataset pseudonymization
+* Access controls
+* Encryption
+* Secure storage
+* Audit logs
+* Research ethics approval where required
+
+---
+
+# 51. Definition of Done
+
+An adaptation item is considered **AI-complete** when:
+
+* Original item is correctly extracted.
+* Target population is specified.
+* Target language is specified.
+* Relevant evidence has been retrieved.
+* Multiple candidate adaptations have been generated.
+* Candidates have been automatically evaluated.
+* Scores have been recorded.
+* Expert review has been completed.
+* Final decision has been recorded.
+* Complete version history exists.
+
+An instrument is considered **research-validated** only after appropriate empirical and expert validation—not merely because the AI pipeline produces high scores.
+
+---
+
+# 52. Future Roadmap
+
+## Version 1
+
+Hindi + one psychological construct.
+
+## Version 2
+
+Multiple Indian languages.
+
+```text
+Hindi
+Tamil
+Bengali
+Telugu
+Marathi
+Punjabi
+Gujarati
+Kannada
+Malayalam
+```
+
+## Version 3
+
+Population-aware adaptation:
+
+```text
+Urban
+Rural
+Students
+Older adults
+Working professionals
+Different educational levels
+```
+
+## Version 4
+
+Advanced psychometric analysis:
+
+* CFA
+* EFA
+* Measurement invariance
+* DIF
+* IRT
+
+## Version 5
+
+Research API allowing institutions to integrate adaptation capabilities into their own workflows.
+
+---
+
+# 53. Open-Source Strategy
+
+The project should be modular and open-source where licensing permits.
+
+Suggested repository:
+
+```text
+indopsyche-adapt/
+│
+├── frontend/
+│   ├── dashboard/
+│   ├── item-review/
+│   └── psychometrics/
+│
+├── backend/
+│   ├── api/
+│   ├── ingestion/
+│   ├── retrieval/
+│   └── database/
+│
+├── agents/
+│   ├── adaptation/
+│   ├── cultural/
+│   ├── linguistic/
+│   ├── psychometric/
+│   └── critic/
+│
+├── models/
+│   ├── embeddings/
+│   ├── reward/
+│   └── fine-tuning/
+│
+├── rag/
+│   ├── ingestion/
+│   ├── retrieval/
+│   └── reranking/
+│
+├── evaluation/
+│   ├── semantic/
+│   ├── cultural/
+│   ├── linguistic/
+│   └── psychometric/
+│
+├── experiments/
+│
+├── datasets/
+│
+├── docs/
+│
+└── research/
+```
+
+---
+
+# 54. Final Product Architecture
+
+The complete IndoPsyche Adapt system can ultimately be represented as:
+
+```text
+                     INDO PSYCHE ADAPT
+                              │
+                              ▼
+                    ┌──────────────────┐
+                    │  Source Scale    │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Multimodal       │
+                    │ Ingestion        │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Item Extraction  │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Cultural RAG     │
+                    │ Knowledge Base   │
+                    └────────┬─────────┘
+                             ▼
+              ┌──────────────────────────────┐
+              │      Agentic AI Layer        │
+              │                              │
+              │ Adaptation Agent              │
+              │ Cultural Agent                │
+              │ Linguistic Agent              │
+              │ Psychometric Agent            │
+              │ Critic Agent                  │
+              └──────────────┬───────────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Candidate Items  │
+                    └────────┬─────────┘
+                             ▼
+              ┌──────────────────────────────┐
+              │      Reward Engine           │
+              │                              │
+              │ Semantic                     │
+              │ Cultural                     │
+              │ Linguistic                   │
+              │ Psychometric                 │
+              │ Risk Penalty                 │
+              └──────────────┬───────────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Candidate Ranker │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Human Expert     │
+                    │ Validation       │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Final Adapted    │
+                    │ Instrument       │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Pilot Dataset    │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Psychometric    │
+                    │ Validation      │
+                    └────────┬─────────┘
+                             ▼
+                    ┌──────────────────┐
+                    │ Research Report  │
+                    └──────────────────┘
+```
+
+---
+
+# 55. North-Star Outcome
+
+The ultimate objective of IndoPsyche Adapt is **not simply to build an AI translator**.
+
+The objective is to create a reproducible research framework in which:
+
+**Psychological construct → Cultural evidence → AI adaptation → Multi-objective evaluation → Human expertise → Empirical psychometric validation**
+
+becomes a scalable pipeline.
+
+The long-term vision is a platform that allows researchers to systematically adapt psychological assessment instruments for India's linguistic and cultural diversity while maintaining scientific rigor, transparency, reproducibility, and human oversight.
+
+---
+
+# 56. One-Sentence Product Definition
+
+> **IndoPsyche Adapt is an evidence-grounded, human-validated agentic AI platform that helps researchers culturally adapt and empirically validate psychological assessment instruments for diverse Indian populations.**

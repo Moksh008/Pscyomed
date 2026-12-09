@@ -1,0 +1,12 @@
+node_modules/
+apps/web/dist/
+apps/web/.next/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+*.db
+.tmp_train/
+.tmp_ui/
+adapters/

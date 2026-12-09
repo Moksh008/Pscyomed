@@ -1,0 +1,5 @@
+# Free fine-tuning pipeline (training/): LoRA SFT, DPO, reward model. Use a GPU or a free Colab T4.
+-r requirements-ml.txt
+trl>=1.0
+accelerate>=1.0
+datasets>=2.20

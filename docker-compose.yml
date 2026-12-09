@@ -1,0 +1,90 @@
+# Free self-hosted deployment: Postgres + API (with job worker) + web UI + Ollama (local LLM).
+#   cp .env.example .env   # set POSTGRES_PASSWORD and INDOPSYCHE_SECRET_KEY
+#   docker compose up -d --build
+# NVIDIA GPU for Ollama:   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Free public HTTPS URL:   docker compose --profile tunnel up -d   (then: docker compose logs tunnel | grep trycloudflare)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: indopsyche
+      POSTGRES_USER: indopsyche
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U indopsyche -d indopsyche"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ${OLLAMA_MODELS_DIR:-ollama}:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama-init:
+    # one-shot: download the open model (free) into the shared volume
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["sh", "-c", "ollama pull ${INDOPSYCHE_OLLAMA_MODEL:-gemma3:4b}"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/api.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INDOPSYCHE_DATABASE_URL: postgresql+psycopg://indopsyche:${POSTGRES_PASSWORD}@db:5432/indopsyche
+      INDOPSYCHE_CORS_ORIGINS: ${PUBLIC_URL:-http://localhost:8080}
+      INDOPSYCHE_LLM_PROVIDER: ${INDOPSYCHE_LLM_PROVIDER:-auto}
+      INDOPSYCHE_OLLAMA_URL: ${INDOPSYCHE_OLLAMA_URL:-http://ollama:11434}
+      INDOPSYCHE_OLLAMA_MODEL: ${INDOPSYCHE_OLLAMA_MODEL:-gemma3:4b}
+      INDOPSYCHE_TRANSLATOR: ${INDOPSYCHE_TRANSLATOR:-auto}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - hfcache:/models
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  tunnel:
+    # Free Cloudflare quick tunnel: public https://<random>.trycloudflare.com URL, no account needed.
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on:
+      - web
+    profiles: ["tunnel"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  ollama:
+  hfcache:

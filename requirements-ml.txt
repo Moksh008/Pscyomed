@@ -1,0 +1,10 @@
+# Free local models: machine translation (IndicTrans2 / Opus-MT), multilingual embeddings, HF LLM provider.
+# For a CPU-only install use: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-ml.txt
+-r requirements.txt
+torch>=2.2
+transformers>=4.44
+sentence-transformers>=3.0
+sentencepiece>=0.2
+sacremoses>=0.1
+huggingface_hub>=0.24
+peft>=0.12

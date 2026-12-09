@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0
+factor_analyzer>=0.5  # reference implementation used to validate EFA in tests
